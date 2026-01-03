@@ -110,10 +110,8 @@ export class InsightsExecutor extends EventEmitter {
       '--history-file', historyFile
     ];
 
-    // Add model config if provided
     if (modelConfig) {
-      const modelId = MODEL_ID_MAP[modelConfig.model] || MODEL_ID_MAP['sonnet'];
-      args.push('--model', modelId);
+      args.push('--model', modelConfig.model || 'sonnet');
       args.push('--thinking-level', modelConfig.thinkingLevel);
     }
 

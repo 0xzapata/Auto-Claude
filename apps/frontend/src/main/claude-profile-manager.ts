@@ -354,6 +354,10 @@ export class ClaudeProfileManager {
       } else {
         console.warn('[ClaudeProfileManager] Failed to decrypt token for profile:', profile.name);
       }
+    } else if (profile?.apiKey) {
+      // Use API Key fallback
+      env.ANTHROPIC_API_KEY = profile.apiKey;
+      console.warn('[ClaudeProfileManager] Using API key for profile:', profile.name);
     } else if (profile?.configDir && !profile.isDefault) {
       // Fallback to configDir for backward compatibility
       env.CLAUDE_CONFIG_DIR = profile.configDir;
@@ -471,7 +475,12 @@ export class ClaudeProfileManager {
       return true;
     }
 
-    // Check 2 & 3: Profile has authenticated configDir (works for both default and non-default)
+    // Check 2: Profile has API Key (fallback)
+    if (profile.apiKey) {
+      return true;
+    }
+
+    // Check 3: Profile has authenticated configDir (works for both default and non-default)
     if (this.isProfileAuthenticated(profile)) {
       return true;
     }

@@ -200,12 +200,10 @@ function getGitHubIssuesSettings(): { model: string; thinkingLevel: string } {
   const modelShort = featureModels.githubIssues ?? DEFAULT_FEATURE_MODELS.githubIssues;
   const thinkingLevel = featureThinking.githubIssues ?? DEFAULT_FEATURE_THINKING.githubIssues;
 
-  // Convert model short name to full model ID
-  const model = MODEL_ID_MAP[modelShort] ?? MODEL_ID_MAP['opus'];
+  // Pass model shorthand directly to Python - let backend resolve via ANTHROPIC_DEFAULT_*_MODEL env vars
+  debugLog('GitHub Issues settings', { model: modelShort, thinkingLevel });
 
-  debugLog('GitHub Issues settings', { modelShort, model, thinkingLevel });
-
-  return { model, thinkingLevel };
+  return { model: modelShort, thinkingLevel };
 }
 
 // getBackendPath function removed - using subprocess-runner utility instead

@@ -74,6 +74,12 @@ export interface ClaudeProfile {
    * Token is valid for 1 year from creation.
    */
   oauthToken?: string;
+  /**
+   * API Key (sk-ant-api03-...) for this profile.
+   * Used as fallback if OAuth token is not available.
+   * Sets ANTHROPIC_API_KEY env var.
+   */
+  apiKey?: string;
   /** Email address associated with this profile (for display) */
   email?: string;
   /** When the OAuth token was created (for expiry tracking - 1 year validity) */

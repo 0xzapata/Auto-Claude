@@ -274,6 +274,8 @@ export interface ProjectContextData {
 export interface ProjectEnvConfig {
   // Claude Authentication
   claudeOAuthToken?: string;
+  /** Fallback API key if OAuth is not used */
+  anthropicApiKey?: string;
   claudeAuthStatus: 'authenticated' | 'token_set' | 'not_configured';
   // Indicates if the Claude token is from global settings (not project-specific)
   claudeTokenIsGlobal?: boolean;
