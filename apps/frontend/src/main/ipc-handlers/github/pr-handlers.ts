@@ -574,12 +574,10 @@ function getGitHubPRSettings(): { model: string; thinkingLevel: string } {
   const modelShort = featureModels.githubPrs ?? DEFAULT_FEATURE_MODELS.githubPrs;
   const thinkingLevel = featureThinking.githubPrs ?? DEFAULT_FEATURE_THINKING.githubPrs;
 
-  // Convert model short name to full model ID
-  const model = MODEL_ID_MAP[modelShort] ?? MODEL_ID_MAP['opus'];
+  // Pass model shorthand directly to Python - let backend resolve via ANTHROPIC_DEFAULT_*_MODEL env vars
+  debugLog('GitHub PR settings', { model: modelShort, thinkingLevel });
 
-  debugLog('GitHub PR settings', { modelShort, model, thinkingLevel });
-
-  return { model, thinkingLevel };
+  return { model: modelShort, thinkingLevel };
 }
 
 // getBackendPath function removed - using subprocess-runner utility instead

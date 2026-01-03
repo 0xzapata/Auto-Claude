@@ -25,15 +25,10 @@ export function getOAuthModeClearVars(apiProfileEnv: Record<string, string>): Re
     return {};
   }
 
-  // In OAuth mode (no API profile), clear all ANTHROPIC_* vars
-  // Setting to empty string ensures they override any values from process.env
-  // Python's `if token:` checks treat empty strings as falsy
+  // In OAuth mode, clear only authentication-related vars (not model config)
   return {
     ANTHROPIC_AUTH_TOKEN: '',
     ANTHROPIC_BASE_URL: '',
-    ANTHROPIC_MODEL: '',
-    ANTHROPIC_DEFAULT_HAIKU_MODEL: '',
-    ANTHROPIC_DEFAULT_SONNET_MODEL: '',
-    ANTHROPIC_DEFAULT_OPUS_MODEL: ''
+    ANTHROPIC_MODEL: ''
   };
 }

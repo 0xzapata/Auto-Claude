@@ -152,12 +152,10 @@ function getGitLabMRSettings(): { model: string; thinkingLevel: string } {
   const modelShort = featureModels.githubPrs ?? DEFAULT_FEATURE_MODELS.githubPrs;
   const thinkingLevel = featureThinking.githubPrs ?? DEFAULT_FEATURE_THINKING.githubPrs;
 
-  // Convert model short name to full model ID
-  const model = MODEL_ID_MAP[modelShort] ?? MODEL_ID_MAP['opus'];
+  // Pass model shorthand directly to Python - let backend resolve via ANTHROPIC_DEFAULT_*_MODEL env vars
+  debugLog('GitLab MR settings', { model: modelShort, thinkingLevel });
 
-  debugLog('GitLab MR settings', { modelShort, model, thinkingLevel });
-
-  return { model, thinkingLevel };
+  return { model: modelShort, thinkingLevel };
 }
 
 /**

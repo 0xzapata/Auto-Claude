@@ -33,7 +33,7 @@ function getUtilitySettings(): { model: string; modelId: string; thinkingLevel: 
 
       return {
         model,
-        modelId: MODEL_ID_MAP[model] || MODEL_ID_MAP.haiku,
+        modelId: model, // Pass shorthand directly - let backend resolve via ANTHROPIC_DEFAULT_*_MODEL env vars
         thinkingLevel,
         thinkingBudget: thinkingLevel in THINKING_BUDGET_MAP ? THINKING_BUDGET_MAP[thinkingLevel] : THINKING_BUDGET_MAP.low
       };
@@ -43,10 +43,9 @@ function getUtilitySettings(): { model: string; modelId: string; thinkingLevel: 
     console.warn('[getUtilitySettings] Failed to parse settings.json:', error);
   }
 
-  // Return defaults if settings file doesn't exist or fails to parse
   return {
     model: DEFAULT_FEATURE_MODELS.utility,
-    modelId: MODEL_ID_MAP[DEFAULT_FEATURE_MODELS.utility],
+    modelId: DEFAULT_FEATURE_MODELS.utility,
     thinkingLevel: DEFAULT_FEATURE_THINKING.utility,
     thinkingBudget: THINKING_BUDGET_MAP[DEFAULT_FEATURE_THINKING.utility]
   };
