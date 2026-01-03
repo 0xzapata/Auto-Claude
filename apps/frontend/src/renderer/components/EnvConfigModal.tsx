@@ -46,14 +46,11 @@ export function EnvConfigModal({
   onOpenChange,
   onConfigured,
   title = 'Claude Authentication Required',
-  description = 'Claude authentication (OAuth token or API key) is required to use AI features like Ideation and Roadmap generation.',
+  description = 'A Claude Code OAuth token is required to use AI features like Ideation and Roadmap generation.',
   projectId
 }: EnvConfigModalProps) {
   const [token, setToken] = useState('');
-  const [apiKey, setApiKey] = useState('');
   const [showToken, setShowToken] = useState(false);
-  const [showApiKey, setShowApiKey] = useState(false);
-  const [manualEntryMode, setManualEntryMode] = useState<'token' | 'apikey'>('token');
   const [showManualEntry, setShowManualEntry] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
@@ -212,12 +209,8 @@ export function EnvConfigModal({
   };
 
   const handleSave = async () => {
-    if (manualEntryMode === 'token' && !token.trim()) {
+    if (!token.trim()) {
       setError('Please enter a token');
-      return;
-    }
-    if (manualEntryMode === 'apikey' && !apiKey.trim()) {
-      setError('Please enter an API key');
       return;
     }
 
@@ -225,21 +218,14 @@ export function EnvConfigModal({
     setError(null);
 
     try {
-      const config: { claudeOAuthToken?: string; anthropicApiKey?: string } = {};
-      
-      if (manualEntryMode === 'token') {
-        config.claudeOAuthToken = token.trim();
-      } else {
-        config.anthropicApiKey = apiKey.trim();
-      }
-
-      const result = await window.electronAPI.updateSourceEnv(config);
+      const result = await window.electronAPI.updateSourceEnv({
+        claudeOAuthToken: token.trim()
+      });
 
       if (result.success) {
         setSuccess(true);
         setHasExistingToken(true);
-        setToken(''); // Clear inputs
-        setApiKey('');
+        setToken(''); // Clear the input
 
         // Notify parent that configuration is complete
         setTimeout(() => {
@@ -247,7 +233,7 @@ export function EnvConfigModal({
           onOpenChange(false);
         }, 1500);
       } else {
-        setError(result.error || 'Failed to save configuration');
+        setError(result.error || 'Failed to save token');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
@@ -477,13 +463,13 @@ export function EnvConfigModal({
               </div>
             )}
 
-            {/* Secondary: Manual Entry (Collapsible) */}
+            {/* Secondary: Manual Token Entry (Collapsible) */}
             <div className="space-y-3">
               <button
                 onClick={() => setShowManualEntry(!showManualEntry)}
                 className="w-full flex items-center justify-between text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                <span>Manual Entry (Token or API Key)</span>
+                <span>Enter token manually</span>
                 {showManualEntry ? (
                   <ChevronDown className="h-4 w-4" />
                 ) : (
@@ -492,156 +478,77 @@ export function EnvConfigModal({
               </button>
 
               {showManualEntry && (
-                <div className="space-y-4 pl-4 border-l-2 border-border">
-                  {/* Mode toggle */}
-                  <div className="flex gap-4 border-b border-border pb-2">
+                <div className="space-y-3 pl-4 border-l-2 border-border">
+                  {/* Manual token instructions */}
+                  <div className="text-xs text-muted-foreground space-y-1">
+                    <p className="font-medium text-foreground">Steps:</p>
+                    <ol className="list-decimal list-inside space-y-1">
+                      <li>Install Claude Code CLI if you haven't already</li>
+                      <li>
+                        Run{' '}
+                        <code className="px-1 py-0.5 bg-muted rounded font-mono">
+                          claude setup-token
+                        </code>
+                        {' '}
+                        <button
+                          onClick={handleCopyCommand}
+                          className="inline-flex items-center text-info hover:text-info/80"
+                        >
+                          <Copy className="h-3 w-3 ml-1" />
+                        </button>
+                      </li>
+                      <li>Copy the token and paste it below</li>
+                    </ol>
                     <button
-                      onClick={() => setManualEntryMode('token')}
-                      className={cn(
-                        "text-sm font-medium pb-2 -mb-2.5 border-b-2 transition-colors",
-                        manualEntryMode === 'token'
-                          ? "border-primary text-primary"
-                          : "border-transparent text-muted-foreground hover:text-foreground"
-                      )}
+                      onClick={handleOpenDocs}
+                      className="text-info hover:text-info/80 flex items-center gap-1 mt-2"
                     >
-                      OAuth Token
-                    </button>
-                    <button
-                      onClick={() => setManualEntryMode('apikey')}
-                      className={cn(
-                        "text-sm font-medium pb-2 -mb-2.5 border-b-2 transition-colors",
-                        manualEntryMode === 'apikey'
-                          ? "border-primary text-primary"
-                          : "border-transparent text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      Anthropic API Key
+                      <ExternalLink className="h-3 w-3" />
+                      View documentation
                     </button>
                   </div>
 
-                  {manualEntryMode === 'token' ? (
-                    <div className="space-y-3">
-                      {/* Manual token instructions */}
-                      <div className="text-xs text-muted-foreground space-y-1">
-                        <p className="font-medium text-foreground">Steps:</p>
-                        <ol className="list-decimal list-inside space-y-1">
-                          <li>Install Claude Code CLI if you haven't already</li>
-                          <li>
-                            Run{' '}
-                            <code className="px-1 py-0.5 bg-muted rounded font-mono">
-                              claude setup-token
-                            </code>
-                            {' '}
-                            <button
-                              onClick={handleCopyCommand}
-                              className="inline-flex items-center text-info hover:text-info/80"
-                            >
-                              <Copy className="h-3 w-3 ml-1" />
-                            </button>
-                          </li>
-                          <li>Copy the token and paste it below</li>
-                        </ol>
-                        <button
-                          onClick={handleOpenDocs}
-                          className="text-info hover:text-info/80 flex items-center gap-1 mt-2"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                          View documentation
-                        </button>
-                      </div>
-
-                      {/* Token input */}
-                      <div className="space-y-2">
-                        <Label htmlFor="token" className="text-sm font-medium text-foreground">
-                          Claude Code OAuth Token
-                        </Label>
-                        <div className="relative">
-                          <Input
-                            id="token"
-                            type={showToken ? 'text' : 'password'}
-                            value={token}
-                            onChange={(e) => setToken(e.target.value)}
-                            placeholder="sk-ant-oat01-..."
-                            className="pr-10 font-mono text-sm"
-                            disabled={isSaving || isAuthenticating}
-                          />
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <button
-                                type="button"
-                                onClick={() => setShowToken(!showToken)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                              >
-                                {showToken ? (
-                                  <EyeOff className="h-4 w-4" />
-                                ) : (
-                                  <Eye className="h-4 w-4" />
-                                )}
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              {showToken ? 'Hide token' : 'Show token'}
-                            </TooltipContent>
-                          </Tooltip>
-                        </div>
-                      </div>
+                  {/* Token input */}
+                  <div className="space-y-2">
+                    <Label htmlFor="token" className="text-sm font-medium text-foreground">
+                      Claude Code OAuth Token
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id="token"
+                        type={showToken ? 'text' : 'password'}
+                        value={token}
+                        onChange={(e) => setToken(e.target.value)}
+                        placeholder="Enter your token..."
+                        className="pr-10 font-mono text-sm"
+                        disabled={isSaving || isAuthenticating}
+                      />
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={() => setShowToken(!showToken)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                          >
+                            {showToken ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {showToken ? 'Hide token' : 'Show token'}
+                        </TooltipContent>
+                      </Tooltip>
                     </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <div className="text-xs text-muted-foreground">
-                        <p>
-                          Enter your Anthropic API key (starts with <code className="font-mono">sk-ant-api</code>).
-                          This will be used as a fallback if OAuth is not available.
-                        </p>
-                        <p className="mt-1">
-                          You can find your API keys in the <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" className="text-info hover:underline">Anthropic Console</a>.
-                        </p>
-                      </div>
-
-                      {/* API Key input */}
-                      <div className="space-y-2">
-                        <Label htmlFor="apikey" className="text-sm font-medium text-foreground">
-                          Anthropic API Key
-                        </Label>
-                        <div className="relative">
-                          <Input
-                            id="apikey"
-                            type={showApiKey ? 'text' : 'password'}
-                            value={apiKey}
-                            onChange={(e) => setApiKey(e.target.value)}
-                            placeholder="sk-ant-api03-..."
-                            className="pr-10 font-mono text-sm"
-                            disabled={isSaving || isAuthenticating}
-                          />
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <button
-                                type="button"
-                                onClick={() => setShowApiKey(!showApiKey)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                              >
-                                {showApiKey ? (
-                                  <EyeOff className="h-4 w-4" />
-                                ) : (
-                                  <Eye className="h-4 w-4" />
-                                )}
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              {showApiKey ? 'Hide key' : 'Show key'}
-                            </TooltipContent>
-                          </Tooltip>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <p className="text-xs text-muted-foreground">
-                    The {manualEntryMode === 'token' ? 'token' : 'key'} will be saved to{' '}
-                    <code className="px-1 py-0.5 bg-muted rounded font-mono">
-                      {sourcePath ? `${sourcePath}/.env` : 'auto-claude/.env'}
-                    </code>
-                  </p>
+                    <p className="text-xs text-muted-foreground">
+                      The token will be saved to{' '}
+                      <code className="px-1 py-0.5 bg-muted rounded font-mono">
+                        {sourcePath ? `${sourcePath}/.env` : 'auto-claude/.env'}
+                      </code>
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
@@ -661,7 +568,7 @@ export function EnvConfigModal({
           <Button variant="outline" onClick={handleClose} disabled={isSaving || isAuthenticating}>
             {success ? 'Close' : 'Cancel'}
           </Button>
-          {!success && showManualEntry && (manualEntryMode === 'token' ? token.trim() : apiKey.trim()) && (
+          {!success && showManualEntry && token.trim() && (
             <Button onClick={handleSave} disabled={isSaving || isAuthenticating}>
               {isSaving ? (
                 <>
@@ -671,7 +578,7 @@ export function EnvConfigModal({
               ) : (
                 <>
                   <Key className="mr-2 h-4 w-4" />
-                  Save {manualEntryMode === 'token' ? 'Token' : 'Key'}
+                  Save Token
                 </>
               )}
             </Button>
