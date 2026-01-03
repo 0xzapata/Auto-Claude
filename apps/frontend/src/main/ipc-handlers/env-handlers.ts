@@ -53,6 +53,9 @@ export function registerEnvHandlers(
     if (config.claudeOAuthToken !== undefined) {
       existingVars['CLAUDE_CODE_OAUTH_TOKEN'] = config.claudeOAuthToken;
     }
+    if (config.anthropicApiKey !== undefined) {
+      existingVars['ANTHROPIC_API_KEY'] = config.anthropicApiKey;
+    }
     if (config.autoBuildModel !== undefined) {
       existingVars['AUTO_BUILD_MODEL'] = config.autoBuildModel;
     }
@@ -193,6 +196,9 @@ export function registerEnvHandlers(
 
 # Claude Code OAuth Token (REQUIRED)
 CLAUDE_CODE_OAUTH_TOKEN=${existingVars['CLAUDE_CODE_OAUTH_TOKEN'] || ''}
+
+# Anthropic API Key (Fallback if OAuth unavailable)
+${existingVars['ANTHROPIC_API_KEY'] ? `ANTHROPIC_API_KEY=${existingVars['ANTHROPIC_API_KEY']}` : '# ANTHROPIC_API_KEY='}
 
 # Model override (OPTIONAL)
 ${existingVars['AUTO_BUILD_MODEL'] ? `AUTO_BUILD_MODEL=${existingVars['AUTO_BUILD_MODEL']}` : '# AUTO_BUILD_MODEL=claude-opus-4-5-20251101'}
@@ -359,6 +365,14 @@ ${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_
         config.claudeOAuthToken = globalSettings.globalClaudeOAuthToken;
         config.claudeAuthStatus = 'token_set';
         config.claudeTokenIsGlobal = true;
+      }
+
+      if (vars['ANTHROPIC_API_KEY']) {
+        config.anthropicApiKey = vars['ANTHROPIC_API_KEY'];
+        // API Key also counts as configured auth if OAuth is missing
+        if (config.claudeAuthStatus === 'not_configured') {
+          config.claudeAuthStatus = 'token_set';
+        }
       }
 
       if (vars['AUTO_BUILD_MODEL']) {

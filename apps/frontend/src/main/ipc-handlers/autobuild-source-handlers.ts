@@ -199,7 +199,7 @@ export function registerAutobuildSourceHandlers(
 
   ipcMain.handle(
     IPC_CHANNELS.AUTOBUILD_SOURCE_ENV_UPDATE,
-    async (_, config: { claudeOAuthToken?: string }): Promise<IPCResult> => {
+    async (_, config: { claudeOAuthToken?: string; anthropicApiKey?: string }): Promise<IPCResult> => {
       try {
         const sourcePath = getEffectiveSourcePath();
         if (!sourcePath) {
@@ -223,6 +223,10 @@ export function registerAutobuildSourceHandlers(
         // Update the token
         if (config.claudeOAuthToken !== undefined) {
           existingVars['CLAUDE_CODE_OAUTH_TOKEN'] = config.claudeOAuthToken;
+        }
+        // Update API Key
+        if (config.anthropicApiKey !== undefined) {
+          existingVars['ANTHROPIC_API_KEY'] = config.anthropicApiKey;
         }
 
         // Rebuild the .env file preserving comments and structure
@@ -300,7 +304,9 @@ export function registerAutobuildSourceHandlers(
 
         const content = readFileSync(envPath, 'utf-8');
         const vars = parseSourceEnvFile(content);
-        const hasToken = !!vars['CLAUDE_CODE_OAUTH_TOKEN'] && vars['CLAUDE_CODE_OAUTH_TOKEN'].length > 0;
+        // Valid if either OAuth token or API key is present
+        const hasToken = (!!vars['CLAUDE_CODE_OAUTH_TOKEN'] && vars['CLAUDE_CODE_OAUTH_TOKEN'].length > 0) ||
+                         (!!vars['ANTHROPIC_API_KEY'] && vars['ANTHROPIC_API_KEY'].length > 0);
 
         return {
           success: true,
